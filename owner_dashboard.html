@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexure Studios | Owner Control Dashboard</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    /* ----------------------------------------------------
+       1. DESIGN SYSTEM & ROOT VARIABLES (PREMIUM WHITE THEME)
+       ---------------------------------------------------- */
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      
+      /* Colors */
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #06b6d4;
+      --accent: #7c3aed;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      
+      --border-color: #e2e8f0;
+      --border-hover: #cbd5e1;
+      
+      /* Typography */
+      --font-display: 'Outfit', sans-serif;
+      --font-sans: 'Inter', sans-serif;
+      
+      --transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+      --box-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* ----------------------------------------------------
+       2. LOGIN SCREEN
+       ---------------------------------------------------- */
+    .login-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+      background: radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.03) 0%, transparent 40%);
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+      text-align: center;
+    }
+
+    .login-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2rem;
+      text-decoration: none;
+    }
+
+    .login-logo-symbol {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.1rem;
+    }
+
+    .login-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+
+    .login-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 1.25rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper svg {
+      position: absolute;
+      left: 1rem;
+      color: var(--text-light);
+      width: 18px;
+      height: 18px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 2.8rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-main);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: #fff;
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.8rem;
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      width: 100%;
+      border: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: #6d28d9;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-main);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background-color: #059669;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+    }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .demo-hint {
+      margin-top: 1.5rem;
+      padding: 0.8rem;
+      background-color: rgba(124, 58, 237, 0.03);
+      border: 1px dashed rgba(124, 58, 237, 0.2);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Warning Banner */
+    .fb-warning-banner {
+      background-color: #fef2f2;
+      border: 1px solid #fee2e2;
+      border-radius: 12px;
+      padding: 1rem;
+      color: #991b1b;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
+    }
+
+    /* ----------------------------------------------------
+       3. PORTAL CORE LAYOUT
+       ---------------------------------------------------- */
+    .portal-layout {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Navigation Header */
+    .portal-header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .brand-logo-symbol {
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .portal-badge {
+      background: rgba(124, 58, 237, 0.08);
+      color: var(--accent);
+      padding: 0.25rem 0.75rem;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .user-profile-menu {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 2px solid var(--border-color);
+    }
+
+    .user-info-text {
+      text-align: right;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .user-role {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .logout-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.5rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-smooth);
+    }
+
+    .logout-btn:hover {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.2);
+      background-color: rgba(239, 68, 68, 0.02);
+    }
+
+    /* Portal Sidebar & Main Panel Workspace */
+    .portal-workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .portal-sidebar {
+      width: 250px;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border-color);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      text-decoration: none;
+    }
+
+    .sidebar-link:hover {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+    }
+
+    .sidebar-link.active {
+      background-color: rgba(124, 58, 237, 0.08);
+      color: var(--accent);
+    }
+
+    .sidebar-link svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Content Area */
+    .portal-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .portal-tab-panel {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .portal-tab-panel.active {
+      display: block;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-desc {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    /* ----------------------------------------------------
+       4. DASHBOARD COMPONENTS
+       ---------------------------------------------------- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 991px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--box-shadow);
+      margin-bottom: 2rem;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    .card-title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Stats Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      box-shadow: var(--box-shadow);
+      transition: var(--transition-smooth);
+    }
+
+    .stat-card:hover {
+      box-shadow: var(--box-shadow-hover);
+      border-color: var(--border-hover);
+    }
+
+    .stat-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .stat-icon.primary { background-color: var(--primary); }
+    .stat-icon.accent { background-color: var(--accent); }
+    .stat-icon.success { background-color: var(--success); }
+
+    .stat-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-details .value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+
+    .stat-details .label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Active Shifts Feed styling */
+    .shifts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .shift-feed-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      transition: var(--transition-smooth);
+    }
+
+    .shift-feed-item:hover {
+      border-color: var(--border-hover);
+    }
+
+    .shift-user-details {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .shift-user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: #e2e8f0;
+    }
+
+    .shift-user-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .shift-user-id {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .shift-duration-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .shift-time {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .shift-start {
+      font-size: 0.7rem;
+      color: var(--text-light);
+    }
+
+    /* ----------------------------------------------------
+       5. TABLES
+       ---------------------------------------------------- */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+
+    .custom-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+      background: var(--bg-card);
+    }
+
+    .custom-table th {
+      background-color: var(--bg-main);
+      padding: 0.85rem 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .custom-table td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    .custom-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-status.pending { background-color: rgba(245, 158, 11, 0.08); color: var(--warning); }
+    .badge-status.progress { background-color: rgba(37, 99, 235, 0.08); color: var(--primary); }
+    .badge-status.completed { background-color: rgba(16, 185, 129, 0.08); color: var(--success); }
+    .badge-status.failed { background-color: rgba(239, 68, 68, 0.08); color: var(--danger); }
+
+    .action-btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: var(--transition-smooth);
+    }
+
+    .action-icon-btn:hover {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+    }
+
+    .action-icon-btn.edit-btn:hover {
+      color: var(--accent);
+      border-color: rgba(124, 58, 237, 0.2);
+      background-color: rgba(124, 58, 237, 0.02);
+    }
+
+    .action-icon-btn.delete-btn:hover {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.2);
+      background-color: rgba(239, 68, 68, 0.02);
+    }
+
+    /* ----------------------------------------------------
+       6. MODALS
+       ---------------------------------------------------- */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1.5rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .modal-close-btn:hover {
+      color: var(--text-main);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1.25rem;
+    }
+
+    /* ----------------------------------------------------
+       7. PAYMENT INVOICING DESK & RECEIPTS
+       ---------------------------------------------------- */
+    .invoice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .invoice-grid { grid-template-columns: 1fr; }
+    }
+
+    .invoice-card {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .qr-container {
+      background-color: #fff;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin: 1.5rem 0;
+      box-shadow: var(--box-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 200px;
+      height: 200px;
+    }
+
+    .qr-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Receipt printable styling */
+    .receipt-box {
+      font-family: var(--font-sans);
+      color: #1e293b;
+      padding: 1.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background-color: #fff;
+    }
+
+    .receipt-header {
+      text-align: center;
+      border-bottom: 2px dashed var(--border-color);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .receipt-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }
+
+    .receipt-subtitle {
+      font-size: 0.75rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .receipt-label {
+      color: #64748b;
+    }
+
+    .receipt-value {
+      font-weight: 500;
+      color: #0f172a;
+    }
+
+    .receipt-divider {
+      border-top: 1px solid var(--border-color);
+      margin: 1rem 0;
+    }
+
+    .receipt-total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      font-family: var(--font-display);
+      padding: 0.5rem 0;
+    }
+
+    .receipt-status-alert {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .receipt-status-alert.success {
+      background-color: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .receipt-status-alert.pending {
+      background-color: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .receipt-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      border-top: 1px dashed var(--border-color);
+      padding-top: 1rem;
+    }
+
+    /* Print Styles */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receiptModalContent, #receiptModalContent * {
+        visibility: visible;
+      }
+      #receiptModalContent {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    /* Attendance Filters Bar */
+    .filter-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 576px) {
+      .filter-bar { flex-direction: column; }
+    }
+
+    .filter-input {
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      font-size: 0.85rem;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .filter-input:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-search {
+      flex: 1;
+    }
+
+    /* Alerts */
+    .success-alert {
+      background-color: rgba(16, 185, 129, 0.08);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.15);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Module Layout -->
+  <div class="login-container" id="loginModule">
+    <div class="login-card">
+      
+      <!-- Config warnings banner -->
+      <div id="loginFirebaseAlert" class="fb-warning-banner" style="display: none;">
+        <i data-lucide="shield-alert" style="flex-shrink: 0; width: 16px; height: 16px;"></i>
+        <span>Paste Firebase Config credentials into script tag.</span>
+      </div>
+
+      <a href="public_site.html" class="login-logo">
+        <div class="login-logo-symbol">N</div>
+        <span>Nexure Studios</span>
+      </a>
+      <h2>Owner Control Desk</h2>
+      <p>Enter administrative credentials to access master controls.</p>
+      
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <label for="adminUsername">Admin Username</label>
+          <div class="input-wrapper">
+            <i data-lucide="shield"></i>
+            <input type="text" id="adminUsername" class="form-control" placeholder="e.g. 9696" required autocomplete="username">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="adminPassword">Password</label>
+          <div class="input-wrapper">
+            <i data-lucide="lock"></i>
+            <input type="password" id="adminPassword" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Access Master Dashboard</button>
+      </form>
+      
+      <div id="loginError" class="login-error">Invalid Username or Password. Please try again.</div>
+      
+      <div class="demo-hint">
+        <strong>Default Credentials:</strong><br>
+        ID: <code>9696</code> / Pass: <code>9696</code><br>
+        (Stored in secure metadata collection)
+      </div>
+    </div>
+  </div>
+
+  <!-- Portal Workspace Layout (Visible only when logged in) -->
+  <div class="portal-layout" id="portalWorkspace" style="display: none;">
+    
+    <!-- Portal Navigation Header -->
+    <header class="portal-header">
+      <div class="brand-group">
+        <a href="public_site.html" class="brand-logo">
+          <div class="brand-logo-symbol">N</div>
+          <span>Nexure</span>
+        </a>
+        <span class="portal-badge">Owner Console</span>
+      </div>
+      
+      <div class="user-profile-menu">
+        <div class="user-info-text">
+          <div class="user-name">Master Owner</div>
+          <div class="user-role">Administrator</div>
+        </div>
+        <div class="user-avatar" style="display: flex; align-items: center; justify-content: center; background-color: var(--accent); color: white;">
+          <i data-lucide="crown" style="width: 20px; height: 20px;"></i>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()" title="Log Out">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Side Menu + Working Panels -->
+    <div class="portal-workspace">
+      <!-- Sidebar -->
+      <aside class="portal-sidebar">
+        <a class="sidebar-link active" onclick="switchTab('overview', this)">
+          <i data-lucide="layout-dashboard"></i> Overview
+        </a>
+        <a class="sidebar-link" onclick="switchTab('employees', this)">
+          <i data-lucide="users"></i> Employee Roster
+        </a>
+        <a class="sidebar-link" onclick="switchTab('projects', this)">
+          <i data-lucide="folder-kanban"></i> Project Planner
+        </a>
+        <a class="sidebar-link" onclick="switchTab('attendance', this)">
+          <i data-lucide="calendar-check"></i> Attendance Audit
+        </a>
+        <a class="sidebar-link" onclick="switchTab('payments', this)">
+          <i data-lucide="wallet"></i> UPI Billing Desk
+        </a>
+        <a class="sidebar-link" onclick="switchTab('settings', this)">
+          <i data-lucide="settings"></i> System Settings
+        </a>
+      </aside>
+
+      <!-- Main Working Screen -->
+      <main class="portal-content">
+        
+        <!-- Tab 1: Overview Panel -->
+        <section class="portal-tab-panel active" id="tab-overview">
+          <h1 class="page-title">Executive Operations Hub</h1>
+          <p class="page-desc">Monitor live cloud data metrics, active shifts, and company tasks.</p>
+          
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-icon accent">
+                <i data-lucide="users"></i>
+              </div>
+              <div class="stat-details">
+                <span class="value" id="statsEmployeesCount">0</span>
+                <span class="label">Total Employees</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon primary">
+                <i data-lucide="folder-kanban"></i>
+              </div>
+              <div class="stat-details">
+                <span class="value" id="statsProjectsCount">0</span>
+                <span class="label">Active Projects</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon success">
+                <i data-lucide="indian-rupee"></i>
+              </div>
+              <div class="stat-details">
+                <span class="value" id="statsRevenueAmount">₹0</span>
+                <span class="label">Revenue Collected</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Left Grid: Active Shifts Feed -->
+            <div class="panel-card">
+              <h3 class="card-title">
+                <span class="card-title-left"><i data-lucide="activity" style="color: var(--success);"></i> Live Shifts Feed</span>
+                <span class="portal-badge" style="background-color: rgba(16,185,129,0.08); color: var(--success); font-size: 0.75rem;">Real-time</span>
+              </h3>
+              
+              <div class="shifts-list" id="activeShiftsFeed">
+                <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                  <i data-lucide="moon" style="width: 32px; height: 32px; margin-bottom: 0.5rem; stroke-width: 1.5;"></i>
+                  <p>All employee portals are currently offline (no active shifts).</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Grid: Quick Activity log summary -->
+            <div class="panel-card">
+              <h3 class="card-title"><i data-lucide="sparkles" style="color: var(--accent);"></i> Administrative Actions</h3>
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <button class="btn btn-secondary" onclick="switchTab('employees', document.querySelector('.sidebar-link:nth-child(2)'))">
+                  <i data-lucide="user-plus"></i> Add New Employee
+                </button>
+                <button class="btn btn-secondary" onclick="switchTab('projects', document.querySelector('.sidebar-link:nth-child(3)'))">
+                  <i data-lucide="plus-circle"></i> Launch New Project
+                </button>
+                <button class="btn btn-secondary" onclick="switchTab('payments', document.querySelector('.sidebar-link:nth-child(5)'))">
+                  <i data-lucide="indian-rupee"></i> Open Payment Desk
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Employee Roster Panel -->
+        <section class="portal-tab-panel" id="tab-employees">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h1 class="page-title">Employee Registry</h1>
+            <button class="btn btn-primary" style="width: auto; padding: 0.6rem 1.5rem;" onclick="openAddEmployeeModal()">
+              <i data-lucide="user-plus"></i> Register Employee
+            </button>
+          </div>
+          <p class="page-desc">Add, edit, or delete professional corporate workspace profiles.</p>
+          
+          <div class="panel-card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Avatar</th>
+                    <th>Employee ID</th>
+                    <th>Full Name</th>
+                    <th>Role Designation</th>
+                    <th>Email Address</th>
+                    <th>Phone</th>
+                    <th>Password</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="employeesTableBody">
+                  <!-- Javascript populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Project Planner Panel -->
+        <section class="portal-tab-panel" id="tab-projects">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h1 class="page-title">Project Allocations</h1>
+            <button class="btn btn-primary" style="width: auto; padding: 0.6rem 1.5rem;" onclick="openAddProjectModal()">
+              <i data-lucide="plus-circle"></i> Launch Project
+            </button>
+          </div>
+          <p class="page-desc">Deploy corporate objectives, define deadlines, and assign tasks to developers.</p>
+          
+          <div class="panel-card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Project ID</th>
+                    <th>Project Name</th>
+                    <th>Description</th>
+                    <th>Assigned To</th>
+                    <th>Target Deadline</th>
+                    <th>Progress Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="projectsTableBody">
+                  <!-- Javascript populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Attendance Audit Panel -->
+        <section class="portal-tab-panel" id="tab-attendance">
+          <h1 class="page-title">Attendance Audit logs</h1>
+          <p class="page-desc">Perform security audits on clock-in / clock-out timestamps globally.</p>
+          
+          <div class="filter-bar">
+            <input type="text" id="attendanceSearchName" class="filter-input filter-search" placeholder="Search by Employee Name..." oninput="filterAttendanceLogs()">
+            <input type="date" id="attendanceSearchDate" class="filter-input" onchange="filterAttendanceLogs()">
+            <button class="btn btn-secondary" style="width: auto;" onclick="clearAttendanceFilters()">Reset Filters</button>
+          </div>
+
+          <div class="panel-card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Log ID</th>
+                    <th>Employee Name</th>
+                    <th>Date</th>
+                    <th>Clocked In</th>
+                    <th>Clocked Out</th>
+                    <th>Shift Duration</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTableBody">
+                  <!-- Javascript populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: UPI Billing Desk Panel -->
+        <section class="portal-tab-panel" id="tab-payments">
+          <h1 class="page-title">UPI Invoicing Desk</h1>
+          <p class="page-desc">Generate instant UPI QR codes mapped to PhonePe VPA and log receipts.</p>
+          
+          <div class="invoice-grid">
+            <!-- Left Side: QR Invoice Form -->
+            <div class="panel-card" style="margin-bottom: 0;">
+              <h3 class="card-title"><i data-lucide="indian-rupee" style="color: var(--accent);"></i> Generate Invoice</h3>
+              <form id="invoiceForm" onsubmit="generateUPIInvoice(event)">
+                <div class="input-group">
+                  <label for="billCustomer">Customer / Company Name</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="building"></i>
+                    <input type="text" id="billCustomer" class="form-control" placeholder="e.g. Acme Corp" required style="padding-left: 2.8rem;">
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label for="billDescription">Consultation Item Description</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="file-text"></i>
+                    <input type="text" id="billDescription" class="form-control" placeholder="e.g. Q2 Frontend Redesign Consultation" required style="padding-left: 2.8rem;">
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label for="billAmount">Amount (INR)</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="indian-rupee"></i>
+                    <input type="number" id="billAmount" class="form-control" placeholder="e.g. 25000" min="1" required style="padding-left: 2.8rem;">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Create UPI Invoice Card</button>
+              </form>
+            </div>
+
+            <!-- Right Side: Interactive Scan card -->
+            <div class="invoice-card" id="invoiceQRDesk" style="display: none;">
+              <div style="font-weight: 700; font-size: 1.1rem;" id="qrClientName">Acme Corp</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted);" id="qrDescription">Q2 Web Rebrand</div>
+              
+              <div class="qr-container">
+                <img id="qrCodeImg" src="" alt="UPI Scan QR">
+              </div>
+              
+              <div style="font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; color: var(--text-main); margin-bottom: 0.5rem;" id="qrAmountDisplay">₹25,000.00</div>
+              <div style="font-size: 0.8rem; color: var(--accent); font-weight: 600; margin-bottom: 1.5rem;">PhonePe UPI: vpadmasree86-2@okhdfcbank</div>
+              
+              <div style="display: flex; gap: 0.5rem; width: 100%;">
+                <button class="btn btn-success" onclick="markActiveInvoiceSuccess()">Confirm Success</button>
+                <button class="btn btn-secondary" onclick="cancelActiveInvoice()">Cancel</button>
+              </div>
+            </div>
+
+            <!-- Placeholder if empty -->
+            <div class="invoice-card" id="invoiceQRPlaceholder">
+              <i data-lucide="qr-code" style="width: 64px; height: 64px; color: var(--text-light); stroke-width: 1.25; margin-bottom: 1rem;"></i>
+              <p style="color: var(--text-muted); max-width: 250px;">Fill out the billing form to create an instant PhonePe QR scan desk.</p>
+            </div>
+          </div>
+
+          <!-- Transaction Receipts Log -->
+          <div class="panel-card" style="margin-top: 2rem;">
+            <h3 class="card-title"><i data-lucide="receipt" style="color: var(--primary);"></i> Invoices & Receipts Registry</h3>
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Payment ID</th>
+                    <th>Customer</th>
+                    <th>Consultation Detail</th>
+                    <th>Bill Amount</th>
+                    <th>Date Generated</th>
+                    <th>Payment Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody">
+                  <!-- Javascript populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 6: System Settings Panel -->
+        <section class="portal-tab-panel" id="tab-settings">
+          <h1 class="page-title">Control Settings</h1>
+          <p class="page-desc">Configure owner access credentials and perform developer database seeding.</p>
+          
+          <div class="success-alert" id="settingsSuccessAlert">Owner credentials saved successfully in cloud database.</div>
+
+          <div class="panel-card" style="max-width: 600px;">
+            <h3 class="card-title"><i data-lucide="key-round" style="color: var(--accent);"></i> Administrative Password</h3>
+            <form id="changeCredsForm" onsubmit="handleCredentialsChange(event)">
+              <div class="input-group">
+                <label for="settingsUsername">Admin ID Username</label>
+                <div class="input-wrapper">
+                  <i data-lucide="user"></i>
+                  <input type="text" id="settingsUsername" class="form-control" required style="padding-left: 2.8rem;">
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="settingsPassword">New Master Password</label>
+                <div class="input-wrapper">
+                  <i data-lucide="lock"></i>
+                  <input type="text" id="settingsPassword" class="form-control" required style="padding-left: 2.8rem;">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: auto; padding: 0.6rem 2rem;">Apply Credentials</button>
+            </form>
+          </div>
+
+          <div class="panel-card" style="max-width: 600px; border-color: rgba(239, 68, 68, 0.2); background-color: rgba(239, 68, 68, 0.01);">
+            <h3 class="card-title" style="border-bottom-color: rgba(239, 68, 68, 0.1); color: var(--danger);"><i data-lucide="trash-2"></i> Factory Reset Cloud Database</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.5;">
+              Wipe all employee lists, project boards, attendance timestamp logs, and payment receipts from Cloud Firestore, then re-seed the system with default mock records.
+            </p>
+            <button class="btn btn-danger" onclick="triggerDatabaseReset()" style="width: auto; padding: 0.6rem 2rem;">
+              Reset & Seed Cloud Database
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ----------------------------------------------------
+     MODALS MODULE FOR CRUD
+     ---------------------------------------------------- -->
+  
+  <!-- Modal 1: Add Employee -->
+  <div class="modal-overlay" id="addEmployeeModal">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeModal('addEmployeeModal')"><i data-lucide="x"></i></button>
+      <h3 class="modal-title"><i data-lucide="user-plus" style="color: var(--accent);"></i> Register Employee</h3>
+      
+      <form id="addEmployeeForm" onsubmit="handleAddEmployee(event)">
+        <div class="input-group">
+          <label for="addEmpId">Employee ID (Key ID)</label>
+          <input type="text" id="addEmpId" class="form-control" placeholder="e.g. EMP-103" required style="padding-left: 1rem;">
+        </div>
+        <div class="input-group">
+          <label for="addEmpName">Full Name</label>
+          <input type="text" id="addEmpName" class="form-control" placeholder="e.g. Rahul Sen" required style="padding-left: 1rem;">
+        </div>
+        <div class="input-group">
+          <label for="addEmpRole">Role / Designation</label>
+          <input type="text" id="addEmpRole" class="form-control" placeholder="e.g. Senior QA Engineer" required style="padding-left: 1rem;">
+        </div>
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label for="addEmpEmail">Email Address</label>
+            <input type="email" id="addEmpEmail" class="form-control" placeholder="rahul@nexure.com" required style="padding-left: 1rem;">
+          </div>
+          <div class="input-group">
+            <label for="addEmpPhone">Phone Number</label>
+            <input type="text" id="addEmpPhone" class="form-control" placeholder="+91 98765..." required style="padding-left: 1rem;">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="addEmpPassword">Login Password</label>
+          <input type="text" id="addEmpPassword" class="form-control" placeholder="Enter password" required style="padding-left: 1rem;">
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" style="width: auto;" onclick="closeModal('addEmployeeModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Save Roster</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Edit Employee -->
+  <div class="modal-overlay" id="editEmployeeModal">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeModal('editEmployeeModal')"><i data-lucide="x"></i></button>
+      <h3 class="modal-title"><i data-lucide="user-cog" style="color: var(--accent);"></i> Edit Employee Profile</h3>
+      
+      <form id="editEmployeeForm" onsubmit="handleEditEmployee(event)">
+        <div class="input-group">
+          <label>Employee ID (Read Only)</label>
+          <input type="text" id="editEmpId" class="form-control" readonly style="background-color: var(--border-color); color: var(--text-muted); cursor: not-allowed; padding-left: 1rem;">
+        </div>
+        <div class="input-group">
+          <label for="editEmpName">Full Name</label>
+          <input type="text" id="editEmpName" class="form-control" required style="padding-left: 1rem;">
+        </div>
+        <div class="input-group">
+          <label for="editEmpRole">Role / Designation</label>
+          <input type="text" id="editEmpRole" class="form-control" required style="padding-left: 1rem;">
+        </div>
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label for="editEmpEmail">Email Address</label>
+            <input type="email" id="editEmpEmail" class="form-control" required style="padding-left: 1rem;">
+          </div>
+          <div class="input-group">
+            <label for="editEmpPhone">Phone Number</label>
+            <input type="text" id="editEmpPhone" class="form-control" required style="padding-left: 1rem;">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="editEmpPassword">Password</label>
+          <input type="text" id="editEmpPassword" class="form-control" required style="padding-left: 1rem;">
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" style="width: auto;" onclick="closeModal('editEmployeeModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Update Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add Project -->
+  <div class="modal-overlay" id="addProjectModal">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeModal('addProjectModal')"><i data-lucide="x"></i></button>
+      <h3 class="modal-title"><i data-lucide="folder-plus" style="color: var(--accent);"></i> Launch Project Objective</h3>
+      
+      <form id="addProjectForm" onsubmit="handleAddProject(event)">
+        <div class="input-group">
+          <label for="addProjId">Project ID</label>
+          <input type="text" id="addProjId" class="form-control" placeholder="e.g. PRJ-304" required style="padding-left: 1rem;">
+        </div>
+        <div class="input-group">
+          <label for="addProjName">Project Name</label>
+          <input type="text" id="addProjName" class="form-control" placeholder="e.g. Aura Web App" required style="padding-left: 1rem;">
+        </div>
+        <div class="input-group">
+          <label for="addProjDesc">Description / Directives</label>
+          <textarea id="addProjDesc" class="form-control" placeholder="Task description..." required style="padding-left: 1rem; min-height: 80px; resize: vertical;"></textarea>
+        </div>
+        <div class="input-group">
+          <label for="addProjAssigned">Assign Employee Developer</label>
+          <select id="addProjAssigned" class="form-control" style="padding-left: 1rem;" required>
+            <!-- Filled dynamically -->
+          </select>
+        </div>
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label for="addProjDeadline">Target Deadline</label>
+            <input type="date" id="addProjDeadline" class="form-control" required style="padding-left: 1rem;">
+          </div>
+          <div class="input-group">
+            <label for="addProjStatus">Status</label>
+            <select id="addProjStatus" class="form-control" style="padding-left: 1rem;" required>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" style="width: auto;" onclick="closeModal('addProjectModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Deploy board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Edit Project -->
+  <div class="modal-overlay" id="editProjectModal">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeModal('editProjectModal')"><i data-lucide="x"></i></button>
+      <h3 class="modal-title"><i data-lucide="folder-sync" style="color: var(--accent);"></i> Edit Project board</h3>
+      
+      <form id="editProjectForm" onsubmit="handleEditProject(event)">
+        <div class="input-group">
+          <label>Project ID (Read Only)</label>
+          <input type="text" id="editProjId" class="form-control" readonly style="background-color: var(--border-color); color: var(--text-muted); cursor: not-allowed; padding-left: 1rem;">
+        </div>
+        <div class="input-group">
+          <label for="editProjName">Project Name</label>
+          <input type="text" id="editProjName" class="form-control" required style="padding-left: 1rem;">
+        </div>
+        <div class="input-group">
+          <label for="editProjDesc">Description</label>
+          <textarea id="editProjDesc" class="form-control" required style="padding-left: 1rem; min-height: 80px; resize: vertical;"></textarea>
+        </div>
+        <div class="input-group">
+          <label for="editProjAssigned">Assign Employee Developer</label>
+          <select id="editProjAssigned" class="form-control" style="padding-left: 1rem;" required>
+            <!-- Filled dynamically -->
+          </select>
+        </div>
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label for="editProjDeadline">Target Deadline</label>
+            <input type="date" id="editProjDeadline" class="form-control" required style="padding-left: 1rem;">
+          </div>
+          <div class="input-group">
+            <label for="editProjStatus">Status</label>
+            <select id="editProjStatus" class="form-control" style="padding-left: 1rem;" required>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" style="width: auto;" onclick="closeModal('editProjectModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Printable Receipt Modal -->
+  <div class="modal-overlay" id="receiptModal">
+    <div class="modal-box" style="max-width: 440px;">
+      <button class="modal-close-btn no-print" onclick="closeModal('receiptModal')"><i data-lucide="x"></i></button>
+      
+      <div id="receiptModalContent" class="receipt-box">
+        <div class="receipt-header">
+          <div class="receipt-logo">Nexure Studios</div>
+          <div class="receipt-subtitle">Official Payment Receipt</div>
+        </div>
+        
+        <div class="receipt-row">
+          <span class="receipt-label">Receipt ID</span>
+          <span class="receipt-value" id="recId">PAY-0000</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Timestamp</span>
+          <span class="receipt-value" id="recTimestamp">2026-06-21</span>
+        </div>
+        
+        <div class="receipt-divider"></div>
+        
+        <div class="receipt-row">
+          <span class="receipt-label">Customer Company</span>
+          <span class="receipt-value" id="recCustomer">Client Name</span>
+        </div>
+        <div class="receipt-row" style="flex-direction: column; align-items: flex-start; gap: 0.25rem;">
+          <span class="receipt-label">Consultation Detail</span>
+          <span class="receipt-value" id="recDescription" style="text-align: left; font-size: 0.85rem;">Description detail of the project.</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">UPI VPA Merchant</span>
+          <span class="receipt-value" style="font-size: 0.8rem; font-family: monospace;">vpadmasree86-2@okhdfcbank</span>
+        </div>
+        
+        <div class="receipt-divider"></div>
+        
+        <div class="receipt-total-row">
+          <span>Grand Total</span>
+          <span id="recAmount">₹0.00</span>
+        </div>
+        
+        <div class="receipt-status-alert success" id="recStatusBadge">
+          ✓ Paid via PhonePe UPI
+        </div>
+        
+        <div class="receipt-footer">
+          <p>Thank you for partnering with Nexure Studios.</p>
+          <p style="margin-top: 0.25rem; font-size: 0.65rem;">Nexure Studios Cloud billing, Bangalore KA</p>
+        </div>
+      </div>
+      
+      <div class="modal-actions no-print">
+        <button class="btn btn-secondary" style="width: auto;" onclick="closeModal('receiptModal')">Close</button>
+        <button class="btn btn-primary" style="width: auto;" onclick="printReceipt()"><i data-lucide="printer"></i> Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------------------------
+     JAVASCRIPT CORE WORKSPACE LOGIC
+     ---------------------------------------------------- */ -->
+  <script>
+    // ----------------------------------------------------
+    // FIREBASE INITIALIZATION & CONFIGURATION
+    // ----------------------------------------------------
+    // Paste your free Firebase configuration keys here:
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isFirebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY" && firebaseConfig.projectId !== "YOUR_PROJECT_ID";
+    let db = null;
+    let cachedEmployees = [];
+    let attendanceLogs = [];
+    let activeSessionTimer = null;
+    
+    // Active invoice generation states
+    let activeInvoiceId = null;
+    let invoiceCheckingInterval = null;
+
+    // Real-time Firestore listeners unsubs
+    let statsEmployeesUnsub = null;
+    let statsProjectsUnsub = null;
+    let statsPaymentsUnsub = null;
+    let activeShiftsUnsub = null;
+    let employeesRosterUnsub = null;
+    let projectsListUnsub = null;
+    let attendanceAuditUnsub = null;
+    let paymentsHistoryUnsub = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      if (!isFirebaseConfigured) {
+        document.getElementById('loginFirebaseAlert').style.display = 'flex';
+        document.getElementById('loginSubmitBtn').disabled = true;
+        console.warn("Firebase configuration is required for cloud database synchronization.");
+      } else {
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        
+        // Start Authentication verification (100% Firestore Query, NO localStorage)
+        checkAuthentication();
+      }
+    });
+
+    // Check sessionStorage to see if user is logged in
+    function checkAuthentication() {
+      const loggedOwner = sessionStorage.getItem('nexure_owner_logged');
+      if (loggedOwner === 'true') {
+        // Hide Login, show Workspace
+        document.getElementById('loginModule').style.display = 'none';
+        document.getElementById('portalWorkspace').style.display = 'flex';
+        
+        // Start live listeners
+        initializeLiveDashboard();
+        
+        lucide.createIcons();
+      } else {
+        // Show Login, hide Workspace
+        document.getElementById('loginModule').style.display = 'flex';
+        document.getElementById('portalWorkspace').style.display = 'none';
+        
+        // Stop all real-time listeners to avoid memory leaks
+        unsubscribeAllListeners();
+        clearInterval(activeSessionTimer);
+        clearInterval(invoiceCheckingInterval);
+      }
+    }
+
+    // Unsubscribe all Firestore active listeners
+    function unsubscribeAllListeners() {
+      if (statsEmployeesUnsub) statsEmployeesUnsub();
+      if (statsProjectsUnsub) statsProjectsUnsub();
+      if (statsPaymentsUnsub) statsPaymentsUnsub();
+      if (activeShiftsUnsub) activeShiftsUnsub();
+      if (employeesRosterUnsub) employeesRosterUnsub();
+      if (projectsListUnsub) projectsListUnsub();
+      if (attendanceAuditUnsub) attendanceAuditUnsub();
+      if (paymentsHistoryUnsub) paymentsHistoryUnsub();
+    }
+
+    // Handle Owner Authentication Login (Queries Firestore secure owner creds doc)
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (!db) return;
+
+      const userVal = document.getElementById('adminUsername').value.trim();
+      const passVal = document.getElementById('adminPassword').value;
+      const errorDiv = document.getElementById('loginError');
+
+      try {
+        const ownerDoc = await db.collection('metadata').doc('owner_creds').get();
+        if (ownerDoc.exists) {
+          const creds = ownerDoc.data();
+          if (creds.username === userVal && creds.password === passVal) {
+            sessionStorage.setItem('nexure_owner_logged', 'true');
+            errorDiv.style.display = 'none';
+            document.getElementById('loginForm').reset();
+            checkAuthentication();
+          } else {
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = "Invalid Username or Password. Please try again.";
+          }
+        } else {
+          // If metadata doc doesn't exist, we fall back to 9696 / 9696 and print warning
+          if (userVal === "9696" && passVal === "9696") {
+            sessionStorage.setItem('nexure_owner_logged', 'true');
+            errorDiv.style.display = 'none';
+            document.getElementById('loginForm').reset();
+            checkAuthentication();
+          } else {
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = "Invalid credentials. Run bootstrap setup first.";
+          }
+        }
+      } catch (err) {
+        console.error("Login verification failure: ", err);
+        errorDiv.textContent = "Database connection error. Confirm Firestore database rules are set to public.";
+        errorDiv.style.display = 'block';
+      }
+    }
+
+    // Handle Logout
+    function handleLogout() {
+      sessionStorage.removeItem('nexure_owner_logged');
+      checkAuthentication();
+    }
+
+    // Switch tabs on the sidebar
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.sidebar-link').forEach(link => {
+        link.classList.remove('active');
+      });
+      el.classList.add('active');
+      
+      document.querySelectorAll('.portal-tab-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      
+      lucide.createIcons();
+    }
+
+    // Modal helpers
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+      lucide.createIcons();
+    }
+    
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // ----------------------------------------------------
+    // LIVE SYNCHRONIZED FIRESTORE SUBSCRIPTIONS
+    // ----------------------------------------------------
+    function initializeLiveDashboard() {
+      if (!db) return;
+
+      // 1. STATS: Total Employees Count
+      statsEmployeesUnsub = db.collection('employees').onSnapshot(snap => {
+        document.getElementById('statsEmployeesCount').textContent = snap.size;
+      });
+
+      // 2. STATS: Total Projects Count
+      statsProjectsUnsub = db.collection('projects').onSnapshot(snap => {
+        document.getElementById('statsProjectsCount').textContent = snap.size;
+      });
+
+      // 3. STATS: Total Revenue Amount (sum of 'Success' payments)
+      statsPaymentsUnsub = db.collection('payments')
+        .where('status', '==', 'Success')
+        .onSnapshot(snap => {
+          let sum = 0;
+          snap.forEach(doc => {
+            sum += parseInt(doc.data().amount || 0);
+          });
+          document.getElementById('statsRevenueAmount').textContent = `₹${sum.toLocaleString('en-IN')}`;
+        });
+
+      // 4. LIVE ACTIVE SHIFTS FEED & TIMER LOOP
+      initializeActiveShiftsFeed();
+
+      // 5. EMPLOYEE ROSTER
+      initializeEmployeesRoster();
+
+      // 6. PROJECTS LIST
+      initializeProjectsList();
+
+      // 7. ATTENDANCE AUDIT LOGS
+      initializeAttendanceAudit();
+
+      // 8. PAYMENTS HISTORY
+      initializePaymentsHistory();
+    }
+
+    // Active Shifts feed updates in real-time
+    function initializeActiveShiftsFeed() {
+      const feed = document.getElementById('activeShiftsFeed');
+      
+      activeShiftsUnsub = db.collection('active_sessions').onSnapshot(async snap => {
+        if (snap.empty) {
+          feed.innerHTML = `
+            <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              <i data-lucide="moon" style="width: 32px; height: 32px; margin-bottom: 0.5rem; stroke-width: 1.5;"></i>
+              <p>All employee portals are currently offline (no active shifts).</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        // Fetch employee info to link names
+        const employeesSnap = await db.collection('employees').get();
+        const empMap = {};
+        employeesSnap.forEach(d => { empMap[d.id] = d.data(); });
+
+        let html = '';
+        snap.forEach(doc => {
+          const sess = doc.data();
+          const empId = doc.id;
+          const emp = empMap[empId] || { name: 'Unknown Employee', avatar: '' };
+          const avatarUrl = emp.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${emp.name}`;
+          
+          html += `
+            <div class="shift-feed-item" data-checkin="${sess.clockInTime}">
+              <div class="shift-user-details">
+                <img class="shift-user-avatar" src="${avatarUrl}" alt="Avatar">
+                <div>
+                  <div class="shift-user-name">${emp.name}</div>
+                  <div class="shift-user-id">${empId} • ${emp.role || 'Developer'}</div>
+                </div>
+              </div>
+              <div class="shift-duration-badge">
+                <span class="shift-time" id="active-shift-${empId}">Running...</span>
+                <span class="shift-start">Clocked in: ${new Date(sess.clockInTime).toLocaleTimeString(undefined, {hour: '2-digit', minute:'2-digit'})}</span>
+              </div>
+            </div>
+          `;
+        });
+        feed.innerHTML = html;
+        lucide.createIcons();
+
+        // Refresh calculations
+        calculateFeedElapsedTimes();
+      });
+
+      // Periodic timer loop to increment the elapsed clock times on screen
+      clearInterval(activeSessionTimer);
+      activeSessionTimer = setInterval(() => {
+        calculateFeedElapsedTimes();
+      }, 1000);
+    }
+
+    function calculateFeedElapsedTimes() {
+      document.querySelectorAll('#activeShiftsFeed .shift-feed-item').forEach(item => {
+        const checkinStamp = item.getAttribute('data-checkin');
+        const durationSpan = item.querySelector('.shift-time');
+        if (!checkinStamp || !durationSpan) return;
+
+        const checkinDate = new Date(checkinStamp);
+        const diffMs = new Date() - checkinDate;
+
+        const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+        const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diffMs % (1000 * 60)) / 1000);
+
+        durationSpan.textContent = 
+          `${hrs.toString().padStart(2, '0')}h ` +
+          `${mins.toString().padStart(2, '0')}m ` +
+          `${secs.toString().padStart(2, '0')}s`;
+      });
+    }
+
+    // ----------------------------------------------------
+    // EMPLOYEE REGISTRY CRUD LOGIC
+    // ----------------------------------------------------
+    function initializeEmployeesRoster() {
+      const tbody = document.getElementById('employeesTableBody');
+      const addAssignedDropdown = document.getElementById('addProjAssigned');
+      const editAssignedDropdown = document.getElementById('editProjAssigned');
+
+      employeesRosterUnsub = db.collection('employees').onSnapshot(snap => {
+        cachedEmployees = [];
+        tbody.innerHTML = '';
+        
+        let dropdownHtml = '<option value="">-- Choose Employee --</option>';
+        
+        if (snap.empty) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">No employees registered yet.</td></tr>';
+          addAssignedDropdown.innerHTML = dropdownHtml;
+          editAssignedDropdown.innerHTML = dropdownHtml;
+          return;
+        }
+
+        snap.forEach(doc => {
+          const emp = doc.data();
+          cachedEmployees.push(emp);
+          dropdownHtml += `<option value="${emp.id}">${emp.name} (${emp.id})</option>`;
+          
+          const avatarUrl = emp.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${emp.name}`;
+          
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><img src="${avatarUrl}" alt="Avatar" style="width: 32px; height: 32px; border-radius: 50%;"></td>
+            <td><strong>${emp.id}</strong></td>
+            <td>${emp.name}</td>
+            <td>${emp.role || 'Developer'}</td>
+            <td>${emp.email}</td>
+            <td>${emp.phone || '-'}</td>
+            <td><code>${emp.password}</code></td>
+            <td>
+              <div class="action-btn-group">
+                <button class="action-icon-btn edit-btn" onclick="openEditEmployeeModal('${emp.id}')" title="Edit Profile">
+                  <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                </button>
+                <button class="action-icon-btn delete-btn" onclick="deleteEmployee('${emp.id}')" title="Delete Profile">
+                  <i data-lucide="trash" style="width: 14px; height: 14px;"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+        
+        addAssignedDropdown.innerHTML = dropdownHtml;
+        editAssignedDropdown.innerHTML = dropdownHtml;
+        lucide.createIcons();
+      });
+    }
+
+    function openAddEmployeeModal() {
+      document.getElementById('addEmployeeForm').reset();
+      openModal('addEmployeeModal');
+    }
+
+    // Create Employee - Firestore uses setDoc with the custom employee ID
+    async function handleAddEmployee(e) {
+      e.preventDefault();
+      if (!db) return;
+
+      const id = document.getElementById('addEmpId').value.trim();
+      const name = document.getElementById('addEmpName').value.trim();
+      const role = document.getElementById('addEmpRole').value.trim();
+      const email = document.getElementById('addEmpEmail').value.trim();
+      const phone = document.getElementById('addEmpPhone').value.trim();
+      const password = document.getElementById('addEmpPassword').value;
+      const avatar = `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name)}`;
+
+      try {
+        // Verify duplicate Employee ID
+        const testDoc = await db.collection('employees').doc(id).get();
+        if (testDoc.exists) {
+          alert("Error: Employee ID is already registered in registry.");
+          return;
+        }
+
+        // Firestore setDoc writes directly to the cloud database
+        await db.collection('employees').doc(id).set({
+          id, name, role, email, phone, password, avatar
+        });
+
+        closeModal('addEmployeeModal');
+      } catch (err) {
+        console.error("Failed to add employee: ", err);
+        alert("Failed to write to cloud directory. Verify internet link.");
+      }
+    }
+
+    function openEditEmployeeModal(empId) {
+      const emp = cachedEmployees.find(e => e.id === empId);
+      if (!emp) return;
+
+      document.getElementById('editEmpId').value = emp.id;
+      document.getElementById('editEmpName').value = emp.name;
+      document.getElementById('editEmpRole').value = emp.role;
+      document.getElementById('editEmpEmail').value = emp.email;
+      document.getElementById('editEmpPhone').value = emp.phone || '';
+      document.getElementById('editEmpPassword').value = emp.password;
+
+      openModal('editEmployeeModal');
+    }
+
+    async function handleEditEmployee(e) {
+      e.preventDefault();
+      if (!db) return;
+
+      const id = document.getElementById('editEmpId').value;
+      const name = document.getElementById('editEmpName').value.trim();
+      const role = document.getElementById('editEmpRole').value.trim();
+      const email = document.getElementById('editEmpEmail').value.trim();
+      const phone = document.getElementById('editEmpPhone').value.trim();
+      const password = document.getElementById('editEmpPassword').value;
+
+      try {
+        await db.collection('employees').doc(id).update({
+          name, role, email, phone, password
+        });
+        closeModal('editEmployeeModal');
+      } catch (err) {
+        console.error("Failed to edit employee: ", err);
+      }
+    }
+
+    async function deleteEmployee(empId) {
+      if (!db) return;
+      if (!confirm(`Are you sure you want to completely remove Employee ${empId} from the database?`)) return;
+
+      try {
+        await db.collection('employees').doc(empId).delete();
+      } catch (err) {
+        console.error("Failed to remove employee: ", err);
+      }
+    }
+
+    // ----------------------------------------------------
+    // PROJECT BOARD CRUD LOGIC
+    // ----------------------------------------------------
+    let cachedProjects = [];
+    
+    function initializeProjectsList() {
+      const tbody = document.getElementById('projectsTableBody');
+      
+      projectsListUnsub = db.collection('projects').onSnapshot(async snap => {
+        cachedProjects = [];
+        tbody.innerHTML = '';
+        
+        if (snap.empty) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">No projects deployed yet.</td></tr>';
+          return;
+        }
+
+        const employeesSnap = await db.collection('employees').get();
+        const empMap = {};
+        employeesSnap.forEach(d => { empMap[d.id] = d.data(); });
+
+        snap.forEach(doc => {
+          const proj = doc.data();
+          cachedProjects.push(proj);
+          
+          const dev = empMap[proj.assignedTo] || { name: `Deleted Employee (${proj.assignedTo})` };
+          
+          let badgeClass = 'pending';
+          let statusLabel = 'Pending';
+          
+          if (proj.status === 'In Progress') {
+            badgeClass = 'progress';
+            statusLabel = 'In Progress';
+          } else if (proj.status === 'Completed') {
+            badgeClass = 'completed';
+            statusLabel = 'Completed';
+          }
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${proj.id}</strong></td>
+            <td>${proj.name}</td>
+            <td style="max-width: 250px; font-size: 0.85rem; color: var(--text-muted);">${proj.description}</td>
+            <td><strong>${dev.name}</strong> <span style="font-size:0.75rem; color:var(--text-light);">(${proj.assignedTo})</span></td>
+            <td><code>${proj.deadline}</code></td>
+            <td><span class="badge-status ${badgeClass}">${statusLabel}</span></td>
+            <td>
+              <div class="action-btn-group">
+                <button class="action-icon-btn edit-btn" onclick="openEditProjectModal('${proj.id}')" title="Edit Board">
+                  <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                </button>
+                <button class="action-icon-btn delete-btn" onclick="deleteProject('${proj.id}')" title="Delete Board">
+                  <i data-lucide="trash" style="width: 14px; height: 14px;"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+        lucide.createIcons();
+      });
+    }
+
+    function openAddProjectModal() {
+      document.getElementById('addProjectForm').reset();
+      openModal('addProjectModal');
+    }
+
+    async function handleAddProject(e) {
+      e.preventDefault();
+      if (!db) return;
+
+      const id = document.getElementById('addProjId').value.trim();
+      const name = document.getElementById('addProjName').value.trim();
+      const description = document.getElementById('addProjDesc').value.trim();
+      const assignedTo = document.getElementById('addProjAssigned').value;
+      const deadline = document.getElementById('addProjDeadline').value;
+      const status = document.getElementById('addProjStatus').value;
+
+      try {
+        const testDoc = await db.collection('projects').doc(id).get();
+        if (testDoc.exists) {
+          alert("Error: Project ID is already registered.");
+          return;
+        }
+
+        await db.collection('projects').doc(id).set({
+          id, name, description, assignedTo, deadline, status
+        });
+        closeModal('addProjectModal');
+      } catch (err) {
+        console.error("Failed to add project: ", err);
+      }
+    }
+
+    function openEditProjectModal(projId) {
+      const proj = cachedProjects.find(p => p.id === projId);
+      if (!proj) return;
+
+      document.getElementById('editProjId').value = proj.id;
+      document.getElementById('editProjName').value = proj.name;
+      document.getElementById('editProjDesc').value = proj.description;
+      document.getElementById('editProjAssigned').value = proj.assignedTo;
+      document.getElementById('editProjDeadline').value = proj.deadline;
+      document.getElementById('editProjStatus').value = proj.status;
+
+      openModal('editProjectModal');
+    }
+
+    async function handleEditProject(e) {
+      e.preventDefault();
+      if (!db) return;
+
+      const id = document.getElementById('editProjId').value;
+      const name = document.getElementById('editProjName').value.trim();
+      const description = document.getElementById('editProjDesc').value.trim();
+      const assignedTo = document.getElementById('editProjAssigned').value;
+      const deadline = document.getElementById('editProjDeadline').value;
+      const status = document.getElementById('editProjStatus').value;
+
+      try {
+        await db.collection('projects').doc(id).update({
+          name, description, assignedTo, deadline, status
+        });
+        closeModal('editProjectModal');
+      } catch (err) {
+        console.error("Failed to edit project: ", err);
+      }
+    }
+
+    async function deleteProject(projId) {
+      if (!db) return;
+      if (!confirm(`Are you sure you want to completely remove Project ${projId}?`)) return;
+
+      try {
+        await db.collection('projects').doc(projId).delete();
+      } catch (err) {
+        console.error("Failed to remove project: ", err);
+      }
+    }
+
+    // ----------------------------------------------------
+    // ATTENDANCE AUDIT LOGS LOGIC
+    // ----------------------------------------------------
+    function initializeAttendanceAudit() {
+      const tbody = document.getElementById('attendanceTableBody');
+      
+      attendanceAuditUnsub = db.collection('attendance').onSnapshot(snap => {
+        attendanceLogs = [];
+        if (snap.empty) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">No attendance records logged yet.</td></tr>';
+          return;
+        }
+
+        snap.forEach(doc => {
+          attendanceLogs.push(doc.data());
+        });
+
+        // Sort by clockIn stamp descending (newest first)
+        attendanceLogs.sort((a, b) => new Date(b.clockIn) - new Date(a.clockIn));
+        
+        renderAttendanceTable(attendanceLogs);
+      });
+    }
+
+    function renderAttendanceTable(logs) {
+      const tbody = document.getElementById('attendanceTableBody');
+      tbody.innerHTML = '';
+
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">No matching attendance logs.</td></tr>';
+        return;
+      }
+
+      logs.forEach(log => {
+        const checkinStr = new Date(log.clockIn).toLocaleTimeString(undefined, {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+        const checkoutStr = log.clockOut 
+          ? new Date(log.clockOut).toLocaleTimeString(undefined, {hour: '2-digit', minute:'2-digit', second:'2-digit'})
+          : 'Running...';
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><code>${log.id}</code></td>
+          <td><strong>${log.name}</strong> <span style="font-size:0.75rem; color:var(--text-light);">(${log.employeeId})</span></td>
+          <td>${log.date}</td>
+          <td>${checkinStr}</td>
+          <td>${checkoutStr}</td>
+          <td>${log.duration || 'Running'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterAttendanceLogs() {
+      const searchName = document.getElementById('attendanceSearchName').value.toLowerCase().trim();
+      const searchDate = document.getElementById('attendanceSearchDate').value; // format: 'YYYY-MM-DD'
+
+      const filtered = attendanceLogs.filter(log => {
+        const matchesName = log.name.toLowerCase().includes(searchName) || log.employeeId.toLowerCase().includes(searchName);
+        const matchesDate = !searchDate || log.date === searchDate;
+        return matchesName && matchesDate;
+      });
+
+      renderAttendanceTable(filtered);
+    }
+
+    function clearAttendanceFilters() {
+      document.getElementById('attendanceSearchName').value = '';
+      document.getElementById('attendanceSearchDate').value = '';
+      renderAttendanceTable(attendanceLogs);
+    }
+
+    // ----------------------------------------------------
+    // UPI INVOICING & RECEIPTS DESK
+    // ----------------------------------------------------
+    let cachedPayments = [];
+    
+    function initializePaymentsHistory() {
+      const tbody = document.getElementById('paymentsTableBody');
+      
+      paymentsHistoryUnsub = db.collection('payments').onSnapshot(snap => {
+        cachedPayments = [];
+        tbody.innerHTML = '';
+        
+        if (snap.empty) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">No billing logs found.</td></tr>';
+          return;
+        }
+
+        snap.forEach(doc => {
+          cachedPayments.push(doc.data());
+        });
+
+        // Sort by timestamp descending
+        cachedPayments.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+        cachedPayments.forEach(pay => {
+          const dateStr = new Date(pay.timestamp).toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'});
+          const badgeClass = pay.status === 'Success' ? 'completed' : 'pending';
+          const statusLabel = pay.status === 'Success' ? 'Success' : 'Pending';
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><code>${pay.id}</code></td>
+            <td><strong>${pay.customerName}</strong></td>
+            <td style="max-width: 250px; font-size: 0.85rem; color: var(--text-muted);">${pay.description}</td>
+            <td><strong>₹${parseInt(pay.amount).toLocaleString('en-IN')}</strong></td>
+            <td>${dateStr}</td>
+            <td><span class="badge-status ${badgeClass}">${statusLabel}</span></td>
+            <td>
+              <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto;" onclick="openReceiptModal('${pay.id}')">
+                <i data-lucide="receipt" style="width: 12px; height: 12px;"></i> View Receipt
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+        lucide.createIcons();
+      });
+    }
+
+    // Generate UPI QR Code and show Interactive scan card
+    async function generateUPIInvoice(e) {
+      e.preventDefault();
+      if (!db) return;
+
+      const customerName = document.getElementById('billCustomer').value.trim();
+      const description = document.getElementById('billDescription').value.trim();
+      const amount = document.getElementById('billAmount').value;
+      
+      const logId = `PAY-${Date.now()}`;
+      
+      // Dynamic UPI deep link for PhonePe merchants
+      const upiString = `upi://pay?pa=vpadmasree86-2@okhdfcbank&pn=Nexure%20Studios&am=${amount}&cu=INR`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiString)}`;
+
+      try {
+        // Save to Firestore with status 'Pending'
+        await db.collection('payments').doc(logId).set({
+          id: logId,
+          customerName,
+          description,
+          amount,
+          upiString,
+          timestamp: new Date().toISOString(),
+          status: 'Pending'
+        });
+
+        // Set active invoice variables to manage scan card
+        activeInvoiceId = logId;
+        
+        // Show scan card UI
+        document.getElementById('qrClientName').textContent = customerName;
+        document.getElementById('qrDescription').textContent = description;
+        document.getElementById('qrAmountDisplay').textContent = `₹${parseInt(amount).toLocaleString('en-IN')}.00`;
+        document.getElementById('qrCodeImg').src = qrUrl;
+
+        document.getElementById('invoiceQRPlaceholder').style.display = 'none';
+        document.getElementById('invoiceQRDesk').style.display = 'flex';
+
+        // Clear Form
+        document.getElementById('invoiceForm').reset();
+      } catch (err) {
+        console.error("Failed to generate payment log: ", err);
+      }
+    }
+
+    // Confirm that customer has scanned and marked payment successful
+    async function markActiveInvoiceSuccess() {
+      if (!activeInvoiceId || !db) return;
+
+      try {
+        await db.collection('payments').doc(activeInvoiceId).update({
+          status: 'Success'
+        });
+
+        alert("Invoice status updated to Success!");
+        cancelActiveInvoice();
+      } catch (err) {
+        console.error("Failed to update status: ", err);
+      }
+    }
+
+    function cancelActiveInvoice() {
+      activeInvoiceId = null;
+      document.getElementById('invoiceQRDesk').style.display = 'none';
+      document.getElementById('invoiceQRPlaceholder').style.display = 'flex';
+    }
+
+    // Open receipt model with printed details
+    function openReceiptModal(paymentId) {
+      const pay = cachedPayments.find(p => p.id === paymentId);
+      if (!pay) return;
+
+      document.getElementById('recId').textContent = pay.id;
+      document.getElementById('recTimestamp').textContent = new Date(pay.timestamp).toLocaleString();
+      document.getElementById('recCustomer').textContent = pay.customerName;
+      document.getElementById('recDescription').textContent = pay.description;
+      document.getElementById('recAmount').textContent = `₹${parseInt(pay.amount).toLocaleString('en-IN')}.00`;
+
+      const badge = document.getElementById('recStatusBadge');
+      if (pay.status === 'Success') {
+        badge.className = "receipt-status-alert success";
+        badge.textContent = "✓ Paid via PhonePe UPI";
+      } else {
+        badge.className = "receipt-status-alert pending";
+        badge.textContent = "⚠ Payment Transaction Pending";
+      }
+
+      openModal('receiptModal');
+    }
+
+    function printReceipt() {
+      window.print();
+    }
+
+    // ----------------------------------------------------
+    // SYSTEM SETTINGS
+    // ----------------------------------------------------
+    async function handleCredentialsChange(e) {
+      e.preventDefault();
+      if (!db) return;
+
+      const newUser = document.getElementById('settingsUsername').value.trim();
+      const newPass = document.getElementById('settingsPassword').value;
+
+      try {
+        await db.collection('metadata').doc('owner_creds').set({
+          username: newUser,
+          password: newPass
+        });
+
+        const alertDiv = document.getElementById('settingsSuccessAlert');
+        alertDiv.style.display = 'block';
+        setTimeout(() => { alertDiv.style.display = 'none'; }, 4000);
+      } catch (err) {
+        console.error("Failed to change credentials: ", err);
+        alert("Failed to write credentials. Verify Firestore rules.");
+      }
+    }
+
+    // Database cleaner - drops and recreates mock documents
+    async function triggerDatabaseReset() {
+      if (!db) return;
+      if (!confirm("WARNING: This will completely delete all employees, projects, attendance logs, and transactions from Firestore, and reseed defaults. Are you sure?")) return;
+
+      try {
+        // We delete documents by batches for each collection
+        await deleteCollection('employees');
+        await deleteCollection('projects');
+        await deleteCollection('attendance');
+        await deleteCollection('payments');
+        await deleteCollection('active_sessions');
+        await db.collection('metadata').doc('owner_creds').delete();
+
+        alert("Cloud database wiped successfully. Page will reload to run seeder.");
+        // Logout & reload page. The seeder is in public_site.html or run it here.
+        sessionStorage.clear();
+        
+        // Re-run the local seeder from the code so it works immediately!
+        await seedDefaultDatabase();
+        window.location.reload();
+      } catch (err) {
+        console.error("Wipe failed: ", err);
+        alert("Wipe failed. Verify secure rules configuration.");
+      }
+    }
+
+    async function deleteCollection(collectionName) {
+      const snap = await db.collection(collectionName).get();
+      if (snap.empty) return;
+      
+      const batch = db.batch();
+      snap.forEach(doc => {
+        batch.delete(doc.ref);
+      });
+      await batch.commit();
+      console.log(`Wiped collection: ${collectionName}`);
+    }
+
+    // Local copy of bootstrap seeder to run after factory wipe
+    async function seedDefaultDatabase() {
+      console.log("Seeding default database...");
+      
+      // 1. Owner Credentials
+      await db.collection('metadata').doc('owner_creds').set({
+        username: "9696",
+        password: "9696"
+      });
+
+      // 2. Employees using setDoc
+      const seedEmployees = [
+        {
+          id: "EMP-101",
+          name: "Karan Sharma",
+          email: "karan@nexure.com",
+          phone: "+91 98765 43210",
+          role: "Lead UI/UX Designer",
+          password: "karan",
+          avatar: "https://api.dicebear.com/7.x/adventurer/svg?seed=karan"
+        },
+        {
+          id: "EMP-102",
+          name: "Aisha Verma",
+          email: "aisha@nexure.com",
+          phone: "+91 87654 32109",
+          role: "Senior Full-Stack Developer",
+          password: "aisha",
+          avatar: "https://api.dicebear.com/7.x/adventurer/svg?seed=aisha"
+        }
+      ];
+      for (const emp of seedEmployees) {
+        await db.collection('employees').doc(emp.id).set(emp);
+      }
+
+      // 3. Projects
+      const seedProjects = [
+        {
+          id: "PRJ-301",
+          name: "Aura Website Rebrand",
+          description: "Redesign landing page and develop interactive client portal with smooth animations.",
+          assignedTo: "EMP-101",
+          deadline: "2026-07-05",
+          status: "In Progress"
+        },
+        {
+          id: "PRJ-302",
+          name: "Mobile App Core API",
+          description: "Implement high-performance RESTful APIs for the Nexure mobile app.",
+          assignedTo: "EMP-102",
+          deadline: "2026-06-30",
+          status: "Pending"
+        },
+        {
+          id: "PRJ-303",
+          name: "PhonePe Gateway Integration",
+          description: "Set up UPI deep links and QR codes for payment scanning.",
+          assignedTo: "EMP-102",
+          deadline: "2026-06-25",
+          status: "Completed"
+        }
+      ];
+      for (const proj of seedProjects) {
+        await db.collection('projects').doc(proj.id).set(proj);
+      }
+
+      // 4. Attendance
+      const seedAttendance = [
+        {
+          id: "ATT-001",
+          employeeId: "EMP-101",
+          name: "Karan Sharma",
+          date: "2026-06-20",
+          clockIn: "2026-06-20T09:15:00Z",
+          clockOut: "2026-06-20T18:05:00Z",
+          duration: "8h 50m"
+        },
+        {
+          id: "ATT-002",
+          employeeId: "EMP-102",
+          name: "Aisha Verma",
+          date: "2026-06-20",
+          clockIn: "2026-06-20T09:30:00Z",
+          clockOut: "2026-06-20T17:45:00Z",
+          duration: "8h 15m"
+        }
+      ];
+      for (const att of seedAttendance) {
+        await db.collection('attendance').doc(att.id).set(att);
+      }
+
+      // 5. Payments
+      const seedPayments = [
+        {
+          id: "PAY-1001",
+          customerName: "Acme Corp",
+          description: "Q2 Web Design Consultation Fee",
+          amount: "45000",
+          timestamp: "2026-06-21T10:15:30Z",
+          status: "Success"
+        }
+      ];
+      for (const pay of seedPayments) {
+        await db.collection('payments').doc(pay.id).set(pay);
+      }
+      
+      console.log("Database seeded successfully.");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexure Studios | Employee Portal</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    /* ----------------------------------------------------
+       1. DESIGN SYSTEM & ROOT VARIABLES (PREMIUM WHITE THEME)
+       ---------------------------------------------------- */
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      
+      /* Colors */
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #06b6d4;
+      --accent: #7c3aed;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      
+      --border-color: #e2e8f0;
+      --border-hover: #cbd5e1;
+      
+      /* Typography */
+      --font-display: 'Outfit', sans-serif;
+      --font-sans: 'Inter', sans-serif;
+      
+      --transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+      --box-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* ----------------------------------------------------
+       2. LOGIN SCREEN
+       ---------------------------------------------------- */
+    .login-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+      background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.03) 0%, transparent 40%);
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+      text-align: center;
+    }
+
+    .login-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2rem;
+    }
+
+    .login-logo-symbol {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.1rem;
+    }
+
+    .login-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+
+    .login-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 1.25rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper svg {
+      position: absolute;
+      left: 1rem;
+      color: var(--text-light);
+      width: 18px;
+      height: 18px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 2.8rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-main);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: #fff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.8rem;
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      width: 100%;
+      border: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .demo-hint {
+      margin-top: 1.5rem;
+      padding: 0.8rem;
+      background-color: rgba(37, 99, 235, 0.03);
+      border: 1px dashed rgba(37, 99, 235, 0.2);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Warning Banner */
+    .fb-warning-banner {
+      background-color: #fef2f2;
+      border: 1px solid #fee2e2;
+      border-radius: 12px;
+      padding: 1rem;
+      color: #991b1b;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
+    }
+
+    /* ----------------------------------------------------
+       3. PORTAL CORE LAYOUT
+       ---------------------------------------------------- */
+    .portal-layout {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Navigation Header */
+    .portal-header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .brand-logo-symbol {
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .portal-badge {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--primary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .user-profile-menu {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 2px solid var(--border-color);
+    }
+
+    .user-info-text {
+      text-align: right;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .user-role {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .logout-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.5rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-smooth);
+    }
+
+    .logout-btn:hover {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.2);
+      background-color: rgba(239, 68, 68, 0.02);
+    }
+
+    /* Portal Sidebar & Main Panel Workspace */
+    .portal-workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .portal-sidebar {
+      width: 250px;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border-color);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      text-decoration: none;
+    }
+
+    .sidebar-link:hover {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+    }
+
+    .sidebar-link.active {
+      background-color: rgba(37, 99, 235, 0.08);
+      color: var(--primary);
+    }
+
+    .sidebar-link svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Content Area */
+    .portal-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .portal-tab-panel {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .portal-tab-panel.active {
+      display: block;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-desc {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    /* ----------------------------------------------------
+       4. DASHBOARD TAB COMPONENTS
+       ---------------------------------------------------- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 991px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--box-shadow);
+      margin-bottom: 2rem;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    /* Clock In / Out UI */
+    .attendance-tracker-box {
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+
+    .live-time-display {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.2rem;
+    }
+
+    .live-date-display {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .attendance-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 2rem;
+    }
+
+    .attendance-status-badge.out {
+      background-color: rgba(239, 68, 68, 0.08);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.15);
+    }
+
+    .attendance-status-badge.in {
+      background-color: rgba(16, 185, 129, 0.08);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.15);
+    }
+
+    .attendance-status-badge span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .clock-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .btn-clock {
+      flex: 1;
+      height: 52px;
+      border-radius: 100px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    }
+
+    .btn-clock-in { background-color: var(--success); color: #fff; }
+    .btn-clock-in:hover { background-color: #0d9488; }
+    .btn-clock-in:disabled { background-color: var(--border-color); color: var(--text-light); cursor: not-allowed; }
+
+    .btn-clock-out { background-color: var(--danger); color: #fff; }
+    .btn-clock-out:hover { background-color: #dc2626; }
+    .btn-clock-out:disabled { background-color: var(--border-color); color: var(--text-light); cursor: not-allowed; }
+
+    .timer-accumulator {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+      font-weight: 500;
+    }
+
+    /* Stats Dashboard Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-card-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+      color: var(--text-main);
+    }
+
+    .stat-card-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    /* ----------------------------------------------------
+       5. MY TASKS TAB COMPONENTS
+       ---------------------------------------------------- */
+    .task-card-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .task-item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition-smooth);
+    }
+
+    .task-item-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--box-shadow);
+    }
+
+    .task-details { max-width: 65%; }
+
+    .task-header-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .task-name { font-size: 1.15rem; font-weight: 700; }
+
+    .status-badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-badge.pending { background-color: rgba(245, 158, 11, 0.08); color: var(--warning); }
+    .status-badge.progress { background-color: rgba(37, 99, 235, 0.08); color: var(--primary); }
+    .status-badge.completed { background-color: rgba(16, 185, 129, 0.08); color: var(--success); }
+
+    .task-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem; line-height: 1.5; }
+
+    .task-meta { display: flex; gap: 1.5rem; font-size: 0.8rem; color: var(--text-light); }
+    .task-meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .task-meta svg { width: 14px; height: 14px; }
+
+    .task-actions-select { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
+    .task-actions-select label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+
+    .task-select-input {
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-main);
+      font-size: 0.85rem;
+      color: var(--text-main);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .task-select-input:focus { border-color: var(--primary); }
+
+    /* ----------------------------------------------------
+       6. TABLE LAYOUTS
+       ---------------------------------------------------- */
+    .table-container { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; }
+    .custom-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; background: var(--bg-card); }
+    .custom-table th {
+      background-color: var(--bg-main);
+      padding: 0.85rem 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .custom-table td { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
+    .custom-table tr:last-child td { border-bottom: none; }
+
+    /* ----------------------------------------------------
+       7. PROFILE SETTINGS
+       ---------------------------------------------------- */
+    .profile-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+    @media (max-width: 768px) {
+      .profile-form-grid { grid-template-columns: 1fr; }
+    }
+    .profile-actions-bar { border-top: 1px solid var(--border-color); padding-top: 1.5rem; display: flex; justify-content: flex-end; }
+    .success-alert {
+      background-color: rgba(16, 185, 129, 0.08);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.15);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Module Layout -->
+  <div class="login-container" id="loginModule">
+    <div class="login-card">
+      
+      <!-- Config warnings banner -->
+      <div id="loginFirebaseAlert" class="fb-warning-banner" style="display: none;">
+        <i data-lucide="shield-alert" style="flex-shrink: 0; width: 16px; height: 16px;"></i>
+        <span>Paste Firebase Config credentials into script tag.</span>
+      </div>
+
+      <a href="public_site.html" class="login-logo">
+        <div class="login-logo-symbol">N</div>
+        <span>Nexure Studios</span>
+      </a>
+      <h2>Employee Login</h2>
+      <p>Log in using the credentials allocated by the owner</p>
+      
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <label for="empId">Employee ID</label>
+          <div class="input-wrapper">
+            <i data-lucide="user"></i>
+            <input type="text" id="empId" class="form-control" placeholder="e.g. EMP-101" required autocomplete="username">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="empPassword">Password</label>
+          <div class="input-wrapper">
+            <i data-lucide="lock"></i>
+            <input type="password" id="empPassword" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Login to Dashboard</button>
+      </form>
+      
+      <div id="loginError" class="login-error">Invalid Employee ID or Password. Please try again.</div>
+      
+      <div class="demo-hint">
+        <strong>Demo Accounts:</strong><br>
+        ID: <code>EMP-101</code> / Pass: <code>karan</code><br>
+        ID: <code>EMP-102</code> / Pass: <code>aisha</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portal Workspace Layout (Visible only when logged in) -->
+  <div class="portal-layout" id="portalWorkspace" style="display: none;">
+    
+    <!-- Portal Navigation Header -->
+    <header class="portal-header">
+      <div class="brand-group">
+        <a href="public_site.html" class="brand-logo">
+          <div class="brand-logo-symbol">N</div>
+          <span>Nexure</span>
+        </a>
+        <span class="portal-badge">Employee Portal</span>
+      </div>
+      
+      <div class="user-profile-menu">
+        <div class="user-info-text">
+          <div class="user-name" id="profileName">Loading...</div>
+          <div class="user-role" id="profileRole">Loading...</div>
+        </div>
+        <img src="" alt="Avatar" class="user-avatar" id="profileAvatar">
+        <button class="logout-btn" onclick="handleLogout()" title="Log Out">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Side Menu + Working Panels -->
+    <div class="portal-workspace">
+      <!-- Sidebar -->
+      <aside class="portal-sidebar">
+        <a class="sidebar-link active" onclick="switchTab('dashboard', this)">
+          <i data-lucide="layout-dashboard"></i> Dashboard
+        </a>
+        <a class="sidebar-link" onclick="switchTab('tasks', this)">
+          <i data-lucide="check-square"></i> My Work Tasks
+        </a>
+        <a class="sidebar-link" onclick="switchTab('attendance', this)">
+          <i data-lucide="clock"></i> Attendance Log
+        </a>
+        <a class="sidebar-link" onclick="switchTab('profile', this)">
+          <i data-lucide="user-cog"></i> Profile Settings
+        </a>
+      </aside>
+
+      <!-- Main Working Screen -->
+      <main class="portal-content">
+        
+        <!-- Tab 1: Dashboard Panel -->
+        <section class="portal-tab-panel active" id="tab-dashboard">
+          <h1 class="page-title" id="greetingMessage">Welcome back!</h1>
+          <p class="page-desc">Manage your attendance records and check updates below.</p>
+          
+          <div class="dashboard-grid">
+            <!-- Left Grid: Attendance Clock Card -->
+            <div class="panel-card">
+              <h3 class="card-title"><i data-lucide="clock" style="color: var(--primary);"></i> Attendance Management</h3>
+              
+              <div class="attendance-tracker-box">
+                <div class="live-time-display" id="liveTime">00:00:00</div>
+                <div class="live-date-display" id="liveDate">Loading date...</div>
+                
+                <div class="attendance-status-badge out" id="statusBadge">
+                  <span></span> <span id="statusLabel">Clocked Out</span>
+                </div>
+                
+                <div class="clock-actions">
+                  <button class="btn-clock btn-clock-in" id="clockInBtn" onclick="handleClockIn()">
+                    <i data-lucide="play"></i> Clock In
+                  </button>
+                  <button class="btn-clock btn-clock-out" id="clockOutBtn" onclick="handleClockOut()" disabled>
+                    <i data-lucide="square"></i> Clock Out
+                  </button>
+                </div>
+                
+                <div class="timer-accumulator" id="activeSessionTimer" style="display: none;">
+                  Active Session Duration: <span id="elapsedTime">00h 00m 00s</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Grid: Quick Stats Card -->
+            <div class="panel-card" style="margin-bottom: 0;">
+              <h3 class="card-title"><i data-lucide="pie-chart" style="color: var(--secondary);"></i> Portal Overview</h3>
+              
+              <div class="stats-row">
+                <div class="stat-card">
+                  <span class="stat-card-label">My Tasks</span>
+                  <span class="stat-card-value" id="statsTotalTasks">0</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-card-label">Completed</span>
+                  <span class="stat-card-value" id="statsCompletedTasks" style="color: var(--success);">0</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-card-label">Logged Days</span>
+                  <span class="stat-card-value" id="statsAttendanceLogs">0</span>
+                </div>
+              </div>
+              
+              <div style="font-size: 0.85rem; color: var(--text-muted); background: var(--bg-main); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                <strong style="color: var(--text-main); display: block; margin-bottom: 0.25rem;">Active Clock Status:</strong>
+                Shifts are tracked across all devices. Clock-out from any phone or browser to complete your work entry.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: My Tasks Panel -->
+        <section class="portal-tab-panel" id="tab-tasks">
+          <h1 class="page-title">My Assigned Tasks</h1>
+          <p class="page-desc">Track and update the status of projects allocated to you by the owner.</p>
+          
+          <div class="panel-card">
+            <div class="task-card-list" id="taskListContainer">
+              <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                <i data-lucide="inbox" style="width: 40px; height: 40px; margin-bottom: 0.5rem; stroke-width: 1.5;"></i>
+                <p>No projects or tasks assigned to you currently.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Attendance Logs Panel -->
+        <section class="portal-tab-panel" id="tab-attendance">
+          <h1 class="page-title">My Attendance History</h1>
+          <p class="page-desc">View your recorded work sessions, check-in, and check-out logs.</p>
+          
+          <div class="panel-card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Total Shift</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTableBody">
+                  <!-- Attendance records will be populated here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Profile Settings Panel -->
+        <section class="portal-tab-panel" id="tab-profile">
+          <h1 class="page-title">Profile Configuration</h1>
+          <p class="page-desc">Update your personal contact details and password credentials.</p>
+          
+          <div class="panel-card" style="max-width: 800px;">
+            <div class="success-alert" id="profileSuccessAlert">
+              Your profile changes have been saved successfully!
+            </div>
+            
+            <form id="profileForm" onsubmit="handleProfileUpdate(event)">
+              <div class="profile-form-grid">
+                <div class="input-group" style="grid-column: span 2;">
+                  <label>Employee ID (Read Only)</label>
+                  <input type="text" id="profileFieldId" class="form-control" readonly style="background-color: var(--border-color); color: var(--text-muted); cursor: not-allowed; padding-left: 1rem;">
+                </div>
+                <div class="input-group">
+                  <label for="profileFieldName">Full Name</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="user"></i>
+                    <input type="text" id="profileFieldName" class="form-control" required>
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label for="profileFieldEmail">Email Address</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="mail"></i>
+                    <input type="email" id="profileFieldEmail" class="form-control" required>
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label for="profileFieldPhone">Phone Number</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="phone"></i>
+                    <input type="text" id="profileFieldPhone" class="form-control" required>
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label for="profileFieldPassword">Account Password</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="key-round"></i>
+                    <input type="text" id="profileFieldPassword" class="form-control" required>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="profile-actions-bar">
+                <button type="submit" class="btn btn-primary" style="width: auto; padding: 0.8rem 2.5rem;">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    // ----------------------------------------------------
+    // FIREBASE INITIALIZATION & CONFIGURATION
+    // ----------------------------------------------------
+    // Paste your free Firebase configuration keys here:
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isFirebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY" && firebaseConfig.projectId !== "YOUR_PROJECT_ID";
+    let db = null;
+    let currentEmployee = null;
+    let liveTimerInterval = null;
+    let elapsedTimerInterval = null;
+    
+    // Firestore Listeners trackers
+    let tasksUnsubscribe = null;
+    let attendanceUnsubscribe = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      startLiveClock();
+
+      if (!isFirebaseConfigured) {
+        document.getElementById('loginFirebaseAlert').style.display = 'flex';
+        document.getElementById('loginSubmitBtn').disabled = true;
+        console.warn("Firebase configuration is required for cloud database synchronization.");
+      } else {
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        
+        // Start Authentication verification (100% Firestore Query, NO localStorage)
+        checkAuthentication();
+      }
+    });
+
+    // Check sessionStorage to see if user is logged in
+    function checkAuthentication() {
+      const loggedUser = sessionStorage.getItem('nexure_current_employee');
+      if (loggedUser) {
+        currentEmployee = JSON.parse(loggedUser);
+        
+        // Hide Login, show Workspace
+        document.getElementById('loginModule').style.display = 'none';
+        document.getElementById('portalWorkspace').style.display = 'flex';
+        
+        // Setup details
+        updateUserUI();
+        checkActiveClockInState();
+        loadDashboardStats();
+        
+        lucide.createIcons();
+      } else {
+        // Show Login, hide Workspace
+        document.getElementById('loginModule').style.display = 'flex';
+        document.getElementById('portalWorkspace').style.display = 'none';
+        
+        // Clean listeners
+        if (tasksUnsubscribe) tasksUnsubscribe();
+        if (attendanceUnsubscribe) attendanceUnsubscribe();
+      }
+    }
+
+    // Handle Employee Authentication Login (Queries Firestore directly)
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (!db) return;
+
+      const idInput = document.getElementById('empId').value.trim();
+      const passInput = document.getElementById('empPassword').value;
+      const errorDiv = document.getElementById('loginError');
+
+      try {
+        const empDoc = await db.collection('employees').doc(idInput).get();
+        
+        if (empDoc.exists && empDoc.data().password === passInput) {
+          const empData = empDoc.data();
+          sessionStorage.setItem('nexure_current_employee', JSON.stringify(empData));
+          errorDiv.style.display = 'none';
+          document.getElementById('loginForm').reset();
+          checkAuthentication();
+        } else {
+          errorDiv.style.display = 'block';
+        }
+      } catch (err) {
+        console.error("Login failure: ", err);
+        errorDiv.textContent = "Database connection error. Please verify Firebase setup.";
+        errorDiv.style.display = 'block';
+      }
+    }
+
+    // Handle Employee Logout
+    function handleLogout() {
+      sessionStorage.removeItem('nexure_current_employee');
+      currentEmployee = null;
+      
+      clearInterval(elapsedTimerInterval);
+      elapsedTimerInterval = null;
+      
+      checkAuthentication();
+    }
+
+    // Live clock update
+    function startLiveClock() {
+      const liveTime = document.getElementById('liveTime');
+      const liveDate = document.getElementById('liveDate');
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      
+      liveTimerInterval = setInterval(() => {
+        const now = new Date();
+        liveTime.textContent = now.toLocaleTimeString();
+        liveDate.textContent = now.toLocaleDateString(undefined, options);
+      }, 1000);
+    }
+
+    // Synchronize UI headers with current user details
+    function updateUserUI() {
+      if (!currentEmployee) return;
+      
+      document.getElementById('profileName').textContent = currentEmployee.name;
+      document.getElementById('profileRole').textContent = currentEmployee.role;
+      
+      const avatarUrl = currentEmployee.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${currentEmployee.name}`;
+      document.getElementById('profileAvatar').src = avatarUrl;
+      
+      document.getElementById('greetingMessage').textContent = `Welcome back, ${currentEmployee.name.split(' ')[0]}!`;
+      
+      // Fill Profile Fields
+      document.getElementById('profileFieldId').value = currentEmployee.id;
+      document.getElementById('profileFieldName').value = currentEmployee.name;
+      document.getElementById('profileFieldEmail').value = currentEmployee.email;
+      document.getElementById('profileFieldPhone').value = currentEmployee.phone;
+      document.getElementById('profileFieldPassword').value = currentEmployee.password;
+    }
+
+    // Switch Panel Tabs
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.sidebar-link').forEach(link => {
+        link.classList.remove('active');
+      });
+      el.classList.add('active');
+      
+      document.querySelectorAll('.portal-tab-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      
+      // Clean previous active listener subscriptions
+      if (tasksUnsubscribe) { tasksUnsubscribe(); tasksUnsubscribe = null; }
+      if (attendanceUnsubscribe) { attendanceUnsubscribe(); attendanceUnsubscribe = null; }
+
+      if (tabId === 'dashboard') {
+        loadDashboardStats();
+        checkActiveClockInState();
+      } else if (tabId === 'tasks') {
+        loadEmployeeTasks();
+      } else if (tabId === 'attendance') {
+        loadAttendanceHistory();
+      }
+      
+      lucide.createIcons();
+    }
+
+    // ----------------------------------------------------
+    // CLOUD ATTENDANCE LOGIC
+    // ----------------------------------------------------
+    async function checkActiveClockInState() {
+      if (!currentEmployee || !db) return;
+      
+      try {
+        const activeDoc = await db.collection('active_sessions').doc(currentEmployee.id).get();
+        
+        const statusBadge = document.getElementById('statusBadge');
+        const statusLabel = document.getElementById('statusLabel');
+        const clockInBtn = document.getElementById('clockInBtn');
+        const clockOutBtn = document.getElementById('clockOutBtn');
+        const timerBox = document.getElementById('activeSessionTimer');
+        
+        if (activeDoc.exists) {
+          const clockInTime = activeDoc.data().clockInTime;
+          
+          statusBadge.className = "attendance-status-badge in";
+          statusLabel.textContent = "Clocked In";
+          clockInBtn.disabled = true;
+          clockOutBtn.disabled = false;
+          timerBox.style.display = 'block';
+          
+          startElapsedSessionTimer(clockInTime);
+        } else {
+          statusBadge.className = "attendance-status-badge out";
+          statusLabel.textContent = "Clocked Out";
+          clockInBtn.disabled = false;
+          clockOutBtn.disabled = true;
+          timerBox.style.display = 'none';
+          
+          clearInterval(elapsedTimerInterval);
+          elapsedTimerInterval = null;
+        }
+      } catch (err) {
+        console.error("Error reading active sessions: ", err);
+      }
+    }
+
+    async function handleClockIn() {
+      if (!currentEmployee || !db) return;
+      
+      const nowStr = new Date().toISOString();
+      try {
+        await db.collection('active_sessions').doc(currentEmployee.id).set({
+          clockInTime: nowStr
+        });
+        checkActiveClockInState();
+      } catch (err) {
+        console.error("Clock in failure: ", err);
+      }
+    }
+
+    async function handleClockOut() {
+      if (!currentEmployee || !db) return;
+      
+      try {
+        const sessionDoc = await db.collection('active_sessions').doc(currentEmployee.id).get();
+        
+        if (sessionDoc.exists) {
+          const checkinStamp = sessionDoc.data().clockInTime;
+          const checkinDate = new Date(checkinStamp);
+          const checkoutDate = new Date();
+          
+          const diffMs = checkoutDate - checkinDate;
+          const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+          const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+          const durationStr = `${diffHrs}h ${diffMins}m`;
+          
+          const logId = `ATT-${Date.now()}`;
+          
+          // Write log entry to Firestore
+          await db.collection('attendance').doc(logId).set({
+            id: logId,
+            employeeId: currentEmployee.id,
+            name: currentEmployee.name,
+            date: checkoutDate.toLocaleDateString('en-CA'),
+            clockIn: checkinStamp,
+            clockOut: checkoutDate.toISOString(),
+            duration: durationStr
+          });
+          
+          // Delete active session
+          await db.collection('active_sessions').doc(currentEmployee.id).delete();
+          
+          checkActiveClockInState();
+          loadDashboardStats();
+        }
+      } catch (err) {
+        console.error("Clock out failure: ", err);
+      }
+    }
+
+    function startElapsedSessionTimer(checkinTimeISO) {
+      const checkinDate = new Date(checkinTimeISO);
+      const elapsedSpan = document.getElementById('elapsedTime');
+      
+      clearInterval(elapsedTimerInterval);
+      
+      elapsedTimerInterval = setInterval(() => {
+        const now = new Date();
+        const diffMs = now - checkinDate;
+        
+        const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+        const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diffMs % (1000 * 60)) / 1000);
+        
+        elapsedSpan.textContent = 
+          `${hrs.toString().padStart(2, '0')}h ` +
+          `${mins.toString().padStart(2, '0')}m ` +
+          `${secs.toString().padStart(2, '0')}s`;
+      }, 1000);
+    }
+
+    // ----------------------------------------------------
+    // DASHBOARD STATS
+    // ----------------------------------------------------
+    async function loadDashboardStats() {
+      if (!currentEmployee || !db) return;
+      
+      try {
+        // Query tasks stats
+        const projectsSnap = await db.collection('projects').where('assignedTo', '==', currentEmployee.id).get();
+        const employeeTasks = [];
+        projectsSnap.forEach(doc => employeeTasks.push(doc.data()));
+        
+        const totalTasks = employeeTasks.length;
+        const completedTasks = employeeTasks.filter(t => t.status === 'Completed').length;
+        
+        // Query attendance log count
+        const attendanceSnap = await db.collection('attendance').where('employeeId', '==', currentEmployee.id).get();
+        const loggedDays = attendanceSnap.size;
+        
+        document.getElementById('statsTotalTasks').textContent = totalTasks;
+        document.getElementById('statsCompletedTasks').textContent = completedTasks;
+        document.getElementById('statsAttendanceLogs').textContent = loggedDays;
+      } catch (err) {
+        console.error("Error loading stats: ", err);
+      }
+    }
+
+    // ----------------------------------------------------
+    // REAL-TIME TASKS LOG
+    // ----------------------------------------------------
+    function loadEmployeeTasks() {
+      if (!currentEmployee || !db) return;
+      
+      const container = document.getElementById('taskListContainer');
+      
+      // Establish real-time Firestore synchronization subscription
+      tasksUnsubscribe = db.collection('projects')
+        .where('assignedTo', '==', currentEmployee.id)
+        .onSnapshot(snapshot => {
+          if (snapshot.empty) {
+            container.innerHTML = `
+              <div style="text-align: center; padding: 3rem 0; color: var(--text-muted);">
+                <i data-lucide="inbox" style="width: 44px; height: 44px; margin-bottom: 0.5rem; stroke-width: 1.5;"></i>
+                <p>No projects or tasks assigned to you currently.</p>
+              </div>
+            `;
+            lucide.createIcons();
+            return;
+          }
+          
+          let html = '';
+          snapshot.forEach(doc => {
+            const task = doc.data();
+            let badgeClass = 'pending';
+            let badgeLabel = 'Pending';
+            
+            if (task.status === 'In Progress') {
+              badgeClass = 'progress';
+              badgeLabel = 'In Progress';
+            } else if (task.status === 'Completed') {
+              badgeClass = 'completed';
+              badgeLabel = 'Completed';
+            }
+            
+            html += `
+              <div class="task-item-card">
+                <div class="task-details">
+                  <div class="task-header-row">
+                    <h4 class="task-name">${task.name}</h4>
+                    <span class="status-badge ${badgeClass}">${badgeLabel}</span>
+                  </div>
+                  <p class="task-desc">${task.description || 'No description provided.'}</p>
+                  <div class="task-meta">
+                    <span><i data-lucide="calendar"></i> Deadline: ${task.deadline || 'No Date'}</span>
+                    <span><i data-lucide="bookmark"></i> Task ID: ${task.id}</span>
+                  </div>
+                </div>
+                
+                <div class="task-actions-select">
+                  <label for="opt-${task.id}">Update Status</label>
+                  <select id="opt-${task.id}" class="task-select-input" onchange="updateTaskStatus('${task.id}', this.value)">
+                    <option value="Pending" ${task.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                    <option value="In Progress" ${task.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                    <option value="Completed" ${task.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                  </select>
+                </div>
+              </div>
+            `;
+          });
+          
+          container.innerHTML = html;
+          lucide.createIcons();
+        }, err => {
+          console.error("Real-time projects listener failed: ", err);
+        });
+    }
+
+    async function updateTaskStatus(taskId, newStatus) {
+      if (!db) return;
+      try {
+        await db.collection('projects').doc(taskId).update({
+          status: newStatus
+        });
+        loadDashboardStats();
+      } catch (err) {
+        console.error("Task status update failed: ", err);
+      }
+    }
+
+    // ----------------------------------------------------
+    // REAL-TIME ATTENDANCE HISTORY
+    // ----------------------------------------------------
+    function loadAttendanceHistory() {
+      if (!currentEmployee || !db) return;
+      
+      const tbody = document.getElementById('attendanceTableBody');
+      
+      // Establish real-time attendance subscription
+      attendanceUnsubscribe = db.collection('attendance')
+        .where('employeeId', '==', currentEmployee.id)
+        .onSnapshot(snapshot => {
+          if (snapshot.empty) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                  No attendance records logged yet. Use the Clock-In features to begin.
+                </td>
+              </tr>
+            `;
+            return;
+          }
+          
+          const logs = [];
+          snapshot.forEach(doc => logs.push(doc.data()));
+          
+          // Sort logs newest first
+          logs.sort((a, b) => new Date(b.clockIn) - new Date(a.clockIn));
+          
+          let html = '';
+          logs.forEach(log => {
+            const checkinStr = new Date(log.clockIn).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const checkoutStr = log.clockOut 
+              ? new Date(log.clockOut).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) 
+              : 'Pending';
+            
+            html += `
+              <tr>
+                <td><strong>${log.date}</strong></td>
+                <td>${checkinStr}</td>
+                <td>${checkoutStr}</td>
+                <td>${log.duration || 'Running...'}</td>
+              </tr>
+            `;
+          });
+          
+          tbody.innerHTML = html;
+        }, err => {
+          console.error("Real-time attendance listener failed: ", err);
+        });
+    }
+
+    // ----------------------------------------------------
+    // PROFILE UPDATE LOGIC
+    // ----------------------------------------------------
+    async function handleProfileUpdate(e) {
+      e.preventDefault();
+      if (!currentEmployee || !db) return;
+      
+      const newName = document.getElementById('profileFieldName').value.trim();
+      const newEmail = document.getElementById('profileFieldEmail').value.trim();
+      const newPhone = document.getElementById('profileFieldPhone').value.trim();
+      const newPassword = document.getElementById('profileFieldPassword').value;
+      
+      try {
+        const docRef = db.collection('employees').doc(currentEmployee.id);
+        
+        await docRef.update({
+          name: newName,
+          email: newEmail,
+          phone: newPhone,
+          password: newPassword
+        });
+        
+        // Fetch updated document details
+        const updatedDoc = await docRef.get();
+        const updatedEmployee = updatedDoc.data();
+        
+        sessionStorage.setItem('nexure_current_employee', JSON.stringify(updatedEmployee));
+        currentEmployee = updatedEmployee;
+        
+        // Sync UI Header details
+        updateUserUI();
+        
+        const alertDiv = document.getElementById('profileSuccessAlert');
+        alertDiv.style.display = 'block';
+        setTimeout(() => { alertDiv.style.display = 'none'; }, 4000);
+      } catch (err) {
+        console.error("Profile settings update failure: ", err);
+        alert("Failed to update profile info. Please verify cloud database connection.");
+      }
+    }
+  </script>
+</body>
+</html>
